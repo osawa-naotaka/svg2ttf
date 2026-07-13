@@ -132,7 +132,9 @@ function deduplicateGlyps(glyphs: SvgGlyph[], ligatures: SvgLigature[]): SvgGlyp
 }
 
 export function load(str: string): SvgFont {
-    const doc = new DOMParser().parseFromString(str, "application/xml");
+    // Strip leading whitespace/BOM so the XML declaration stays at the start of
+    // the document, which @xmldom/xmldom requires.
+    const doc = new DOMParser().parseFromString(str.trimStart(), "application/xml");
 
     const metadata = doc.getElementsByTagName("metadata")[0];
     const fontElem = doc.getElementsByTagName("font")[0];
