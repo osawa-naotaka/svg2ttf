@@ -58,7 +58,7 @@ interface CodePoint {
 }
 
 // Returns an array of {unicode, glyph} sets for all valid code points up to bounds
-function getCodePoints(codePoints: any, bounds?: number): CodePoint[] {
+function getCodePoints(codePoints: Record<number, Glyph>, bounds?: number): CodePoint[] {
     bounds = bounds || Number.MAX_VALUE;
 
     const result: CodePoint[] = [];
@@ -71,7 +71,7 @@ function getCodePoints(codePoints: any, bounds?: number): CodePoint[] {
         }
         result.push({
             unicode: unicodeNum,
-            glyph: glyph as any,
+            glyph: glyph,
         });
     }
     return result;

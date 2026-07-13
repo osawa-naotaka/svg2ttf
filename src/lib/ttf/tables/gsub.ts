@@ -1,7 +1,7 @@
 // See documentation here: http://www.microsoft.com/typography/otspec/GSUB.htm
 
 import MicroBuffer from "../../microbuffer";
-import type { Font, Glyph } from "../../sfnt.js";
+import type { Font, Glyph, Ligature } from "../../sfnt.js";
 import { identifier } from "../utils.js";
 
 interface BufferWithOffset extends MicroBuffer {
@@ -137,7 +137,7 @@ function createFeatureList(): MicroBuffer {
 interface LigatureGroup {
     startGlyph: Glyph;
     codePoint: number;
-    ligatures: any[];
+    ligatures: Ligature[];
 }
 
 function createLigatureCoverage(_font: Font, ligatureGroups: LigatureGroup[]): MicroBuffer {
@@ -164,7 +164,7 @@ function createLigatureCoverage(_font: Font, ligatureGroups: LigatureGroup[]): M
     return buffer;
 }
 
-function createLigatureTable(font: Font, ligature: any): MicroBuffer {
+function createLigatureTable(font: Font, ligature: Ligature): MicroBuffer {
     const allCodePoints = font.codePoints;
 
     const unicode = ligature.unicode;
@@ -194,7 +194,7 @@ function createLigatureTable(font: Font, ligature: any): MicroBuffer {
     return buffer;
 }
 
-function createLigatureSet(font: Font, _codePoint: number, ligatures: any[]): MicroBuffer {
+function createLigatureSet(font: Font, _codePoint: number, ligatures: Ligature[]): MicroBuffer {
     const ligatureTables: MicroBuffer[] = [];
 
     for (const ligature of ligatures) {
@@ -303,7 +303,7 @@ function createLigatureList(font: Font, ligatureGroups: LigatureGroup[]): MicroB
 function createLookupList(font: Font): MicroBuffer {
     const ligatures = font.ligatures;
 
-    const groupedLigatures: Record<string, any[]> = {};
+    const groupedLigatures: Record<string, Ligature[]> = {};
 
     // Group ligatures by first code point
     for (const ligature of ligatures) {

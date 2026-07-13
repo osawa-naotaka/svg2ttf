@@ -1,4 +1,4 @@
-import { defineConfig } from "tsup";
+import { defineConfig } from "tsdown";
 
 export default defineConfig({
     entry: {
@@ -7,9 +7,10 @@ export default defineConfig({
     },
     sourcemap: false,
     minify: true,
-    splitting: false,
     clean: true,
     dts: true,
     format: ["esm"],
+    fixedExtension: false,
     outDir: "build",
+    target: false,
 });
