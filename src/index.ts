@@ -154,7 +154,9 @@ function svg2ttf(svgString: string, options?: Svg2TtfOptions): MicroBuffer {
         const ligature = {
             ligature: svgLigature.ligature,
             unicode: svgLigature.unicode,
-            glyph: svgLigature.glyph.sfntGlyph,
+            // sfntGlyph is assigned to every glyph in the loop above, so it is
+            // guaranteed to be set for any glyph referenced by a ligature here.
+            glyph: svgLigature.glyph.sfntGlyph as sfnt.Glyph,
         };
 
         for (const charPoint of ligature.unicode) {
@@ -196,7 +198,7 @@ function svg2ttf(svgString: string, options?: Svg2TtfOptions): MicroBuffer {
             .abs()
             .unshort()
             .unarc()
-            .iterate((segment: any[], index: number, x: number, y: number) =>
+            .iterate((segment: svg.PathSegment, index: number, x: number, y: number) =>
                 svg.cubicToQuad(segment, index, x, y, accuracy),
             );
         const sfntContours = svg.toSfntCoutours(svgPath);

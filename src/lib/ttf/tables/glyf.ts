@@ -60,11 +60,11 @@ function compactFlags(flags: number[]): number[] {
     return result;
 }
 
-function getCoords(glyph: Glyph, coordName: string): number[] {
+function getCoords(glyph: Glyph, coordName: "x" | "y"): number[] {
     const result: number[] = [];
 
     for (const contour of glyph.ttfContours ?? []) {
-        result.push(...contour.map((point: any) => point[coordName]));
+        result.push(...contour.map((point) => point[coordName]));
     }
     return result;
 }

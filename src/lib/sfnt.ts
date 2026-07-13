@@ -1,3 +1,4 @@
+import type { Contour as TTFContour } from "./ttf/utils.js";
 import toTTF from "./ttf.js";
 
 export interface Panose {
@@ -37,7 +38,7 @@ export class Glyph {
     name: string = "";
     width: number = 0;
     // TTF-specific properties added during conversion
-    ttfContours?: any[];
+    ttfContours?: TTFContour[];
     ttf_flags?: number[];
     ttf_x?: number[];
     ttf_y?: number[];
@@ -120,12 +121,18 @@ export class Glyph {
     }
 }
 
+export interface Ligature {
+    ligature: string;
+    unicode: number[];
+    glyph: Glyph;
+}
+
 export class Font {
     ascent: number = 850;
     copyright: string = "";
     createdDate: Date = new Date();
     glyphs: Glyph[] = [];
-    ligatures: any[] = [];
+    ligatures: Ligature[] = [];
     // Maping of code points to glyphs.
     // Keys are actually numeric, thus should be `parseInt`ed.
     codePoints: Record<number, Glyph> = {};

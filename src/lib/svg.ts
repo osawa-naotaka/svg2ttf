@@ -4,6 +4,13 @@ import svgpath from "svgpath";
 import type { Glyph } from "./sfnt.js";
 import ucs2 from "./ucs2.js";
 
+// A single svgpath segment: a command letter followed by its numeric operands,
+// e.g. ["C", x1, y1, x2, y2, x, y] or ["Q", x1, y1, x, y].
+export type PathSegment = [string, ...number[]];
+
+// The instance type returned by the svgpath factory.
+type SvgPathInstance = ReturnType<typeof svgpath>;
+
 interface SvgGlyph {
     d: string;
     unicode: number[];
@@ -165,7 +172,8 @@ export function load(str: string): SvgFont {
     }
 
     // Get <font> numeric attributes
-    const fontAttrs: Record<string, string> = {
+    type FontNumericKey = "width" | "horizOriginX" | "horizOriginY" | "vertOriginX" | "vertOriginY";
+    const fontAttrs: Record<FontNumericKey, string> = {
         width: "horiz-adv-x",
         //height:       'vert-adv-y',
         horizOriginX: "horiz-origin-x",
@@ -173,14 +181,22 @@ export function load(str: string): SvgFont {
         vertOriginX: "vert-origin-x",
         vertOriginY: "vert-origin-y",
     };
-    for (const [key, val] of Object.entries(fontAttrs)) {
+    for (const [key, val] of Object.entries(fontAttrs) as [FontNumericKey, string][]) {
         if (fontElem.hasAttribute(val)) {
-            (font as any)[key] = Number.parseInt(fontElem.getAttribute(val) ?? "0", 10);
+            font[key] = Number.parseInt(fontElem.getAttribute(val) ?? "0", 10);
         }
     }
 
     // Get <font-face> numeric attributes
-    const faceAttrs: Record<string, string> = {
+    type FaceNumericKey =
+        | "ascent"
+        | "descent"
+        | "unitsPerEm"
+        | "capHeight"
+        | "xHeight"
+        | "underlineThickness"
+        | "underlinePosition";
+    const faceAttrs: Record<FaceNumericKey, string> = {
         ascent: "ascent",
         descent: "descent",
         unitsPerEm: "units-per-em",
@@ -189,9 +205,9 @@ export function load(str: string): SvgFont {
         underlineThickness: "underline-thickness",
         underlinePosition: "underline-position",
     };
-    for (const [key, val] of Object.entries(faceAttrs)) {
+    for (const [key, val] of Object.entries(faceAttrs) as [FaceNumericKey, string][]) {
         if (fontFaceElem.hasAttribute(val)) {
-            (font as any)[key] = Number.parseInt(fontFaceElem.getAttribute(val) ?? "0", 10);
+            font[key] = Number.parseInt(fontFaceElem.getAttribute(val) ?? "0", 10);
         }
     }
 
@@ -236,7 +252,13 @@ export function load(str: string): SvgFont {
     return font;
 }
 
-export function cubicToQuad(segment: any[], _index: number, x: number, y: number, accuracy: number): any[] | undefined {
+export function cubicToQuad(
+    segment: PathSegment,
+    _index: number,
+    x: number,
+    y: number,
+    accuracy: number,
+): PathSegment[] | undefined {
     if (segment[0] === "C") {
         const quadCurves = cubic2quad(
             x,
@@ -250,7 +272,7 @@ export function cubicToQuad(segment: any[], _index: number, x: number, y: number
             accuracy,
         );
 
-        const res: any[] = [];
+        const res: PathSegment[] = [];
 
         for (let i = 2; i < quadCurves.length; i += 4) {
             res.push(["Q", quadCurves[i], quadCurves[i + 1], quadCurves[i + 2], quadCurves[i + 3]]);
@@ -263,11 +285,11 @@ export function cubicToQuad(segment: any[], _index: number, x: number, y: number
 // to relative ones, smooth curves must be converted to generic ones
 // before this conversion.
 //
-export function toSfntCoutours(svgPath: any): SfntPoint[][] {
+export function toSfntCoutours(svgPath: SvgPathInstance): SfntPoint[][] {
     const resContours: SfntPoint[][] = [];
     let resContour: SfntPoint[] = [];
 
-    svgPath.iterate((segment: any[], index: number, x: number, y: number) => {
+    svgPath.iterate((segment: PathSegment, index: number, x: number, y: number) => {
         //start new contour
         if (index === 0 || segment[0] === "M") {
             resContour = [];

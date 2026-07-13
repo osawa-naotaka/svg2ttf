@@ -27,9 +27,7 @@ function getLastCharIndex(font: Font): number {
 // OpenType spec: https://docs.microsoft.com/en-us/typography/opentype/spec/os2
 function createOS2Table(font: Font): MicroBuffer {
     // use at least 2 for ligatures and kerning
-    const maxContext = font.ligatures
-        .map((l: any) => l.unicode.length)
-        .reduce((a: number, b: number) => Math.max(a, b), 2);
+    const maxContext = font.ligatures.map((l) => l.unicode.length).reduce((a: number, b: number) => Math.max(a, b), 2);
 
     const buf = new MicroBuffer(96);
 
