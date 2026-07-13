@@ -1,3 +1,12 @@
+6.0.7 / 2026-07-13
+------------------
+
+- Migrated the build system from tsup to tsdown
+- Updated dependencies to their latest versions for security
+- Tolerated leading whitespace before the XML declaration when parsing SVG input
+- Replaced explicit `any` usages with concrete types throughout the codebase
+
+
 6.0.6 / 2025-10-26
 ------------------
 
